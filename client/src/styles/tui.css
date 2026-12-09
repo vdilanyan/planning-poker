@@ -61,8 +61,15 @@ html[data-theme='tui'] .modal {
 html[data-theme='tui'] .modal-backdrop {
   background: rgba(0, 0, 0, 0.85);
 }
-html[data-theme='tui'] .stats {
+html[data-theme='tui'] .stats,
+html[data-theme='tui'] .results {
   border-style: dashed;
+}
+html[data-theme='tui'] .results,
+html[data-theme='tui'] .results__bar,
+html[data-theme='tui'] .results__fill {
+  animation: none;
+  border-radius: 0;
 }
 
 /* Cards render as [ 5 ]. */

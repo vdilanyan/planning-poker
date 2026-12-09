@@ -1,6 +1,7 @@
 import { DECKS, type ClientMessage, type Tab, type TabView } from '@shared/types';
 import { TAB_TEXT } from '../labels';
 import { CardDeck } from './CardDeck';
+import { ResultsSummary } from './ResultsSummary';
 import { StatsTile } from './StatsTile';
 import { VoteTable } from './VoteTable';
 
@@ -51,6 +52,8 @@ export function TabPanel({ tab, view, send, connected }: Props) {
       </div>
 
       {tab === 'confidence' && view.stats && <StatsTile stats={view.stats} prominent />}
+
+      <ResultsSummary rows={view.rows} revealed={view.revealed} />
 
       <VoteTable rows={view.rows} revealed={view.revealed} />
     </section>

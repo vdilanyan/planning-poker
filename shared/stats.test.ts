@@ -1,5 +1,61 @@
 import { describe, expect, it } from 'vitest';
-import { computeStats, formatAverage } from './stats';
+import { computeDistribution, computeStats, formatAverage } from './stats';
+
+const votesOf = (values: Array<number | undefined>) =>
+  values.map((value, i) => ({ name: `P${i}`, value }));
+
+describe('computeDistribution', () => {
+  it('returns null when there are no visible votes', () => {
+    expect(computeDistribution([])).toBeNull();
+    expect(computeDistribution(votesOf([undefined, undefined]))).toBeNull();
+  });
+
+  it('reports a single vote as unanimous', () => {
+    const result = computeDistribution(votesOf([5]));
+    expect(result?.kind).toBe('unanimous');
+    expect(result?.total).toBe(1);
+  });
+
+  it('reports identical votes as unanimous', () => {
+    const result = computeDistribution(votesOf([5, 5, 5]));
+    expect(result?.kind).toBe('unanimous');
+    expect(result?.groups).toEqual([{ value: 5, count: 3, names: ['P0', 'P1', 'P2'] }]);
+  });
+
+  it('reports more than half of the votes as a majority', () => {
+    const result = computeDistribution(votesOf([5, 5, 5, 8, 13]));
+    expect(result?.kind).toBe('majority');
+    expect(result?.leaders.map((g) => g.value)).toEqual([5]);
+    expect(result?.groups.map((g) => [g.value, g.count])).toEqual([
+      [5, 3],
+      [8, 1],
+      [13, 1],
+    ]);
+  });
+
+  it('reports the most votes without more than half as a plurality', () => {
+    const result = computeDistribution(votesOf([5, 5, 8, 13, 3]));
+    expect(result?.kind).toBe('plurality');
+    expect(result?.leaders.map((g) => g.value)).toEqual([5]);
+  });
+
+  it('treats exactly half as a plurality, not a majority', () => {
+    expect(computeDistribution(votesOf([5, 5, 8, 13]))?.kind).toBe('plurality');
+  });
+
+  it('reports a tie for first place, ordering tied values ascending', () => {
+    const result = computeDistribution(votesOf([8, 3, 8, 3, 13]));
+    expect(result?.kind).toBe('tie');
+    expect(result?.leaders.map((g) => g.value)).toEqual([3, 8]);
+    expect(result?.groups.map((g) => g.value)).toEqual([3, 8, 13]);
+  });
+
+  it('ignores non-voters', () => {
+    const result = computeDistribution(votesOf([5, undefined, 5, undefined]));
+    expect(result?.total).toBe(2);
+    expect(result?.kind).toBe('unanimous');
+  });
+});
 
 describe('computeStats', () => {
   it('returns nulls for no votes', () => {

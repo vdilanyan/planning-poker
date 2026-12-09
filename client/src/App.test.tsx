@@ -179,7 +179,8 @@ describe('App', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: 'Confidence' }));
     expect(screen.getByTestId('average').textContent).toBe('9.2');
-    expect(screen.getByText('Person 0')).toBeTruthy();
+    expect(within(screen.getByRole('table')).getByText('Person 0')).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toBe('Tie between 9 and 10 (2 votes each)');
     expect(screen.getByRole('button', { name: 'Hide' })).toBeTruthy();
     const deck = screen.getAllByRole('button', { pressed: false }).map((b) => b.textContent);
     expect(deck).toEqual(['3', '4', '5', '6', '7', '8', '9', '10']);
@@ -204,7 +205,8 @@ describe('App', () => {
       socket.receive(stateMessage({ poker }));
     });
 
-    expect(screen.getByText('Person 0')).toBeTruthy();
+    expect(within(screen.getByRole('table')).getByText('Person 0')).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toBe('Tie between 5 and 8 (1 vote each)');
     expect(screen.queryByTestId('average')).toBeNull();
     expect(screen.queryByText('Average')).toBeNull();
   });
